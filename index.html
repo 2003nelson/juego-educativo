@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Trivia: Mente Sana & Vida Fuerte</title>
+  <link rel="icon" type="image/png" href="imgsconsejos/favicon.png">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js para gráficas -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Fuentes -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="h-screen w-screen bg-gradient-to-br from-indigo-50 to-purple-50 flex items-center justify-center p-4 overflow-hidden relative">
+
+  <!-- CONTENEDOR DE EFECTOS (Partículas) -->
+  <div id="effects-container" class="absolute inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+  <!-- CONTENEDOR PRINCIPAL (Tarjeta Central) -->
+  <div id="main-container" class="z-10 w-full max-w-xl bg-white rounded-[2rem] shadow-2xl overflow-hidden border border-white/60 relative flex flex-col transition-all duration-500 h-[90vh] max-h-[700px]">
+    
+    <!-- HEADER -->
+    <header class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-4 flex items-center justify-between z-50 shadow-md flex-shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center shadow-inner">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"></path></svg>
+        </div>
+        <div class="text-sm font-bold title-font tracking-wide">Mente Sana</div>
+      </div>
+      
+      <!-- Barra de Progreso -->
+      <div class="flex items-center gap-3 bg-black/20 px-3 py-1 rounded-full border border-white/10">
+         <span class="text-xs font-medium opacity-90">Nivel <span id="q-current-display">1</span>/<span id="q-total-display">5</span></span>
+         <div class="w-16 h-1.5 bg-white/30 rounded-full overflow-hidden">
+             <div id="global-progress" class="h-full bg-yellow-400 transition-all duration-500" style="width: 0%"></div>
+         </div>
+      </div>
+    </header>
+
+    <!-- ÁREA DE CONTENIDO DINÁMICO -->
+    <main class="flex-1 relative overflow-y-auto custom-scrollbar p-6 flex flex-col">
+
+      <!-- PANTALLA DE CARGA -->
+      <section id="loading-screen" class="absolute inset-0 z-50 bg-white flex flex-col items-center justify-center">
+         <div class="geo-loader mb-4 relative w-20 h-20">
+             <div class="geo-shape circle-core bg-indigo-100 text-indigo-600 flex items-center justify-center shadow-sm">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+             </div>
+             <div class="geo-shape orbit-square bg-purple-200"></div>
+             <div class="geo-shape orbit-triangle bg-yellow-200"></div>
+         </div>
+         <h2 class="text-sm font-bold text-indigo-900 tracking-widest animate-pulse">CARGANDO...</h2>
+      </section>
+
+      <!-- PANTALLA INICIO -->
+      <section id="start-screen" class="hidden flex-col items-center justify-center text-center h-full fade-in">
+         <div class="w-24 h-24 bg-indigo-50 rounded-full flex items-center justify-center mb-6 text-indigo-600 shadow-sm">
+             <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+         </div>
+         <h1 class="text-3xl font-extrabold title-font text-gray-800 mb-2">Desafío <br><span class="text-indigo-600">Mente Sana</span></h1>
+         <p class="text-gray-500 max-w-xs mx-auto mb-8">Aprende a cuidar de ti mismo, rompe mitos y toma mejores decisiones.</p>
+         <button id="btn-start-game" class="btn-primary w-full max-w-xs">Comenzar Aventura</button>
+      </section>
+
+      <!-- PASO 1: INFORMACIÓN (Dato curioso) -->
+      <section id="step-info" class="hidden flex-col h-full fade-in">
+          <div class="flex-1 flex flex-col justify-center items-center text-center max-w-md mx-auto">
+              <span class="inline-block px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs font-bold mb-4 tracking-wider uppercase">Dato Curioso</span>
+              <h3 class="text-2xl font-bold text-gray-800 mb-6 title-font leading-snug">¿Sabías que?</h3>
+              <p id="info-text" class="text-lg text-gray-600 leading-relaxed bg-indigo-50/50 p-6 rounded-2xl border border-indigo-50">
+                  <!-- Se llena con JS -->
+              </p>
+          </div>
+          <button id="btn-info-next" class="btn-primary mt-6 w-full">¡Interesante! Continuar</button>
+      </section>
+
+      <!-- PASO 2: PREGUNTA -->
+      <section id="step-question" class="hidden flex-col h-full fade-in">
+          <div class="mb-4">
+              <span id="q-category" class="text-xs font-bold px-3 py-1 rounded-full bg-purple-100 text-purple-700 uppercase">Categoría</span>
+          </div>
+          <h2 id="q-text" class="text-xl font-bold text-gray-800 mb-6 leading-snug">
+              <!-- Se llena con JS -->
+          </h2>
+          
+          <div id="options-container" class="grid gap-3 flex-1 content-start overflow-y-auto custom-scrollbar">
+              <!-- Opciones generadas por JS -->
+          </div>
+      </section>
+
+      <!-- PASO 3: FEEDBACK (Retroalimentación inmediata) -->
+      <section id="step-feedback" class="hidden flex-col h-full justify-center items-center fade-in text-center p-4">
+          <div id="fb-icon-container" class="w-20 h-20 rounded-full flex items-center justify-center mb-4 text-white shadow-lg transform transition-transform scale-100"></div>
+          <h3 id="fb-title" class="text-2xl font-bold mb-2 title-font"></h3>
+          <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100 w-full mb-6">
+              <p id="fb-text" class="text-gray-600 text-base leading-relaxed"></p>
+          </div>
+          <button id="btn-feedback-next" class="btn-primary w-full">Ver Consejo</button>
+      </section>
+
+      <!-- PASO 4: CONSEJO PRO (Tip + Imagen) -->
+      <section id="step-tip" class="hidden flex-col h-full fade-in">
+          <div class="flex items-center gap-2 mb-4">
+              <div class="w-8 h-8 bg-green-100 text-green-600 rounded-lg flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              </div>
+              <h3 class="text-xl font-bold text-green-800 title-font">Consejo Pro</h3>
+          </div>
+
+          <div class="flex-1 flex flex-col gap-4 overflow-y-auto custom-scrollbar">
+              <p id="tip-text" class="text-gray-700 text-lg font-medium leading-relaxed">
+                  <!-- Se llena con JS -->
+              </p>
+              
+              <!-- Contenedor de imagen de consejo -->
+              <div class="w-full flex-1 min-h-[200px] bg-gray-100 rounded-2xl overflow-hidden relative shadow-inner">
+                  <!-- El src se define en JS apuntando a imgsconsejos/ -->
+                  <!-- Si falla, usa una imagen genérica de la carpeta imagenes/ -->
+                  <img 
+                    id="tip-image" 
+                    src="" 
+                    class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500" 
+                    onerror="this.src='imagenes/frutas_verduras.jpg'"
+                  >
+              </div>
+          </div>
+          
+          <button id="btn-tip-next" class="btn-secondary mt-4 w-full">Siguiente Nivel →</button>
+      </section>
+
+      <!-- PANTALLA FINAL (Score + Gráfica) -->
+      <section id="end-screen" class="hidden flex-col h-full fade-in overflow-y-auto custom-scrollbar">
+          <div class="text-center mb-6">
+              <div class="inline-block p-3 bg-yellow-100 rounded-full text-yellow-500 mb-2 shadow-sm">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              </div>
+              <h2 class="text-2xl font-bold text-gray-800 title-font">Resumen de Bienestar</h2>
+              <p id="end-message" class="text-gray-500 text-sm mt-1"></p>
+          </div>
+
+          <!-- Gráfica -->
+          <div class="bg-white p-2 rounded-xl border border-gray-100 shadow-sm mb-6 h-56 relative">
+              <canvas id="scoreChart"></canvas>
+          </div>
+
+          <!-- Área de Oportunidad -->
+          <div class="bg-indigo-50 rounded-xl p-5 mb-6">
+              <h4 class="font-bold text-indigo-800 mb-2 text-sm uppercase tracking-wide">Áreas de Oportunidad</h4>
+              <p id="improvement-text" class="text-sm text-indigo-700 leading-relaxed"></p>
+          </div>
+
+          <!-- Botones de Acción -->
+          <div class="mt-auto flex flex-col gap-3 w-full pb-2">
+              <button id="btn-review" class="btn-secondary w-full flex items-center justify-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                  Ver Respuestas
+              </button>
+              <div class="flex gap-3 w-full">
+                  <button id="btn-restart" class="btn-primary flex-1">Jugar de Nuevo</button>
+                  <button id="btn-home" class="btn-secondary flex-1">Inicio</button>
+              </div>
+          </div>
+      </section>
+
+      <!-- PANTALLA REVISIÓN (Historial) -->
+      <section id="review-screen" class="hidden flex-col h-full fade-in overflow-hidden">
+          <div class="mb-4 flex items-center gap-2">
+              <h2 class="text-2xl font-bold text-gray-800 title-font">Tus Respuestas</h2>
+          </div>
+          <div id="review-list" class="flex-1 overflow-y-auto custom-scrollbar pr-2 space-y-4">
+              <!-- Se llena con JS -->
+          </div>
+          <button id="btn-back-score" class="btn-primary w-full mt-4">Volver al Resumen</button>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
